@@ -1,0 +1,30 @@
+{
+  "info": {"name": "TripSphere API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"base","value":"http://localhost:4311/api/v1"},{"key":"token","value":""},{"key":"propertyId","value":""},{"key":"roomId","value":""},{"key":"ratePlanId","value":""},{"key":"holdId","value":""},{"key":"reservationId","value":""}],
+  "item": [
+    {"name":"Auth","item":[
+      {"name":"Register traveler","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/auth/register","body":{"mode":"raw","raw":"{\"name\":\"Demo Traveler\",\"email\":\"traveler2@example.test\",\"password\":\"TravelerDemo@2026\"}"}}},
+      {"name":"Login manager","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/auth/login","body":{"mode":"raw","raw":"{\"email\":\"manager@tripsphere.local\",\"password\":\"TripSphere@2026Secure\"}"}}}
+    ]},
+    {"name":"Discovery","item":[
+      {"name":"Search all properties","request":{"method":"GET","url":"{{base}}/properties"}},
+      {"name":"Search destination","request":{"method":"GET","url":"{{base}}/properties?destination=Chennai"}},
+      {"name":"Property details","request":{"method":"GET","url":"{{base}}/properties/{{propertyId}}"}}
+    ]},
+    {"name":"Manager operations","item":[
+      {"name":"My properties","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/manager/properties"}},
+      {"name":"Create property","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/properties","body":{"mode":"raw","raw":"{\"name\":\"Demo City Stay\",\"description\":\"A comfortable synthetic demo property for API testing.\",\"destination\":\"Chennai\",\"address\":\"1 Demo Road, Chennai, India\",\"amenities\":[\"WiFi\",\"Breakfast\"]}"}}},
+      {"name":"Create room","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/properties/{{propertyId}}/rooms","body":{"mode":"raw","raw":"{\"name\":\"Deluxe Room\",\"description\":\"Comfortable room with private bathroom.\",\"capacity\":2,\"bedConfiguration\":\"1 Double Bed\"}"}}},
+      {"name":"Create rate plan","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/rooms/{{roomId}}/rate-plans","body":{"mode":"raw","raw":"{\"name\":\"Flexible Rate\",\"currency\":\"INR\",\"nightlyRate\":4500,\"taxRate\":0.12,\"cancellationHours\":24}"}}},
+      {"name":"Set inventory","request":{"method":"PUT","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/rooms/{{roomId}}/inventory","body":{"mode":"raw","raw":"{\"from\":\"2027-01-01\",\"to\":\"2027-02-01\",\"total\":3}"}}}
+    ]},
+    {"name":"Booking lifecycle","item":[
+      {"name":"Create hold","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/holds","body":{"mode":"raw","raw":"{\"roomId\":\"{{roomId}}\",\"ratePlanId\":\"{{ratePlanId}}\",\"checkIn\":\"2027-01-12\",\"checkOut\":\"2027-01-15\",\"units\":1}"}}},
+      {"name":"Create reservation","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/reservations","body":{"mode":"raw","raw":"{\"holdId\":\"{{holdId}}\",\"guestName\":\"Demo Traveler\",\"guestEmail\":\"traveler@example.test\"}"}}},
+      {"name":"Sandbox authorize","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/payments/sandbox/authorize","body":{"mode":"raw","raw":"{\"reservationId\":\"{{reservationId}}\",\"idempotencyKey\":\"demo-payment-key-0001\",\"outcome\":\"success\"}"}}},
+      {"name":"My reservations","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/reservations"}},
+      {"name":"Itinerary","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/itinerary"}},
+      {"name":"Cancel reservation","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/reservations/{{reservationId}}/cancel"}}
+    ]}
+  ]
+}

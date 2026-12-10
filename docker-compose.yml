@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tripsphere
+      POSTGRES_PASSWORD: tripsphere_dev
+      POSTGRES_DB: tripsphere
+    ports: ["5641:5432"]
+    volumes: [tripsphere_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripsphere -d tripsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6611:6379"]
+    volumes: [tripsphere_redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./api
+    env_file: .env
+    ports: ["4311:4311"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4311/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  pricing:
+    build: ./pricing
+    ports: ["8311:8311"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8311/health')"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  web:
+    build: ./web
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:4311/api/v1"
+    ports: ["3311:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+      pricing: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+volumes:
+  tripsphere_pg: {}
+  tripsphere_redis: {}
